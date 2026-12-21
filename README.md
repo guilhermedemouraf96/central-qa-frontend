@@ -118,6 +118,6 @@ A suíte mapeada tem relativamente mais testes E2E e de API do que o alvo; os te
 
 ### CI
 
-O workflow `.github/workflows/frontend-e2e.yml` executa build, checagem de tipos e E2E em todo push do frontend e em pull requests para `main`. Também recebe o evento `backend-build`. O workflow `.github/workflows/notify-frontend-e2e.yml` no backend envia esse evento apenas quando o workflow `CI` termina com sucesso.
+O workflow `.github/workflows/frontend-e2e.yml` executa build, checagem de tipos e E2E em todo push do frontend e em pull requests para `main`; ele não é acionado por alterações no backend. Após um push bem-sucedido no frontend, `.github/workflows/notify-integration-e2e.yml` dispara a suíte integrada em `central-qa-playwright`.
 
-Para habilitar o disparo backend → frontend, configure no repositório backend o secret `CENTRAL_QA_FRONTEND_DISPATCH_TOKEN` com um fine-grained personal access token limitado ao repositório `guilhermedemouraf96/central-qa-frontend` e permissão **Contents: read and write**. Sem esse secret, o workflow informa explicitamente a configuração ausente.
+Após um push bem-sucedido no backend, o workflow `.github/workflows/notify-integration-e2e.yml` daquele repositório também dispara `central-qa-playwright`, sem iniciar um novo build do frontend neste repositório. Os dois workflows de notificação precisam do secret `CENTRAL_QA_INTEGRATION_DISPATCH_TOKEN` no respectivo repositório, com permissão **Contents: read and write** em `guilhermedemouraf96/central-qa-playwright`.

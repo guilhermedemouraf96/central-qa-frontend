@@ -5,9 +5,6 @@ on:
   pull_request:
     branches:
       - main
-  repository_dispatch:
-    types:
-      - backend-build
   workflow_dispatch:
 
 permissions:
@@ -33,14 +30,14 @@ jobs:
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
-      - name: Build frontend
-        run: npm run build
-
       - name: Type-check E2E tests
         run: npm run typecheck:e2e
 
       - name: Run regression tests
         run: npm run test:e2e
+
+      - name: Build frontend
+        run: npm run build
 
       - name: Upload Playwright report
         if: always()

@@ -1,0 +1,35 @@
+name: Notify full-stack integration E2E
+
+on:
+  workflow_run:
+    workflows:
+      - Frontend E2E
+    types:
+      - completed
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    if: >-
+      github.repository == 'guilhermedemouraf96/central-qa-frontend' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger integration regression tests
+        env:
+          GH_TOKEN: ${{ secrets.CENTRAL_QA_INTEGRATION_DISPATCH_TOKEN }}
+          FRONTEND_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Configure CENTRAL_QA_INTEGRATION_DISPATCH_TOKEN with Contents: write access to guilhermedemouraf96/central-qa-playwright."
+            exit 1
+          fi
+          curl --fail-with-body --request POST \
+            --url https://api.github.com/repos/guilhermedemouraf96/central-qa-playwright/dispatches \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            --data "{\"event_type\":\"frontend-push\",\"client_payload\":{\"frontend_sha\":\"$FRONTEND_SHA\"}}"

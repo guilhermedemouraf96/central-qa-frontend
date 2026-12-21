@@ -5,7 +5,11 @@
   "private": true,
   "scripts": {
     "start": "ng serve --proxy-config proxy.conf.json",
-    "build": "ng build"
+    "build": "ng build",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:report": "playwright show-report",
+    "typecheck:e2e": "tsc -p tsconfig.e2e.json"
   },
   "dependencies": {
     "@angular/common": "22.3.2",
@@ -22,6 +26,8 @@
     "@angular/build": "22.3.2",
     "@angular/cli": "22.3.2",
     "@angular/compiler-cli": "22.3.2",
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^22.20.8",
     "typescript": "~6.0.0"
   }
 }

@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
@@ -15,6 +15,7 @@ import { Job, JobsService } from '../../core/jobs.service';
 })
 export class RegisterComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly auth = inject(AuthService);
   private readonly jobsService = inject(JobsService);
   private readonly router = inject(Router);
@@ -113,16 +114,19 @@ export class RegisterComponent implements OnInit {
       next: ({ available }) => {
         this.isCheckingEmail = false;
         if (emailControl.value.trim() !== email) {
+          this.changeDetector.markForCheck();
           return;
         }
 
         if (!available) {
           emailControl.setErrors({ ...emailControl.errors, emailTaken: true });
           emailControl.markAsTouched();
+          this.changeDetector.markForCheck();
           return;
         }
 
         this.step = 2;
+        this.changeDetector.markForCheck();
       },
       error: (error: unknown) => {
         this.emailCheckError = getApiErrorMessage(
@@ -130,6 +134,7 @@ export class RegisterComponent implements OnInit {
           'Não foi possível verificar este e-mail. Tente novamente.'
         );
         this.isCheckingEmail = false;
+        this.changeDetector.markForCheck();
       }
     });
   }

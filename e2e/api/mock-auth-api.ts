@@ -1,0 +1,56 @@
+import type { Page, Route } from '@playwright/test';
+
+interface EmailRequest {
+  email: string;
+}
+
+export class MockAuthApi {
+  readonly existingEmails = new Set<string>();
+  loginStatus = 200;
+
+  constructor(private readonly page: Page) {}
+
+  async install(): Promise<void> {
+    await this.page.route('**/jobs/list', (route) =>
+      this.fulfillJson(route, 200, {
+        response: { status: true },
+        data: [{ id: 1, name: 'QA Engineer', description: 'Quality assurance' }]
+      })
+    );
+
+    await this.page.route('**/auth/users/check-email', async (route) => {
+      const { email } = route.request().postDataJSON() as EmailRequest;
+      const exists = this.existingEmails.has(email.toLowerCase());
+
+      await this.fulfillJson(route, 200, { available: !exists, exists });
+    });
+
+    await this.page.route('**/auth/users/create', (route) =>
+      this.fulfillJson(route, 200, { response: { status: true, id: 1 } })
+    );
+
+    await this.page.route('**/auth/users/login', async (route) => {
+      if (this.loginStatus !== 200) {
+        await this.fulfillJson(route, this.loginStatus, {
+          error: 'Não autorizado',
+          message: 'Credenciais inválidas'
+        });
+        return;
+      }
+
+      await this.fulfillJson(route, 200, {
+        accessToken: 'test-access-token',
+        tokenType: 'Bearer',
+        expiresIn: 3600
+      });
+    });
+  }
+
+  private async fulfillJson(route: Route, status: number, body: object): Promise<void> {
+    await route.fulfill({
+      status,
+      contentType: 'application/json',
+      body: JSON.stringify(body)
+    });
+  }
+}

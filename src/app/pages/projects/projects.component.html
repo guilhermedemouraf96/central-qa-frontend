@@ -1,0 +1,51 @@
+<main class="projects-page">
+  <header class="projects-header">
+    <a class="brand" routerLink="/projetos">QA Central</a>
+    <button class="logout-button" type="button" (click)="logout()">Sair</button>
+  </header>
+
+  <section class="projects-content">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">ESPAÇO DE TRABALHO</p>
+        <h1>Seus projetos</h1>
+        <p class="subtitle">Organize seus testes e acompanhe a qualidade dos seus produtos.</p>
+      </div>
+      <button class="primary-button create-button" type="button" (click)="openCreateInfo()">
+        <span aria-hidden="true">+</span> Criar projeto
+      </button>
+    </div>
+
+    <section class="empty-state" aria-labelledby="empty-title">
+      <div class="empty-illustration" aria-hidden="true">
+        <svg viewBox="0 0 96 88" fill="none">
+          <rect x="14" y="13" width="57" height="55" rx="7" fill="#F4F5FF" stroke="#C7D1E2" stroke-width="2"/>
+          <path d="M25 29h35M25 39h24M25 49h17" stroke="#A5ADBA" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="67" cy="61" r="17" fill="#fff" stroke="#6554C0" stroke-width="3"/>
+          <path d="M67 53v16M59 61h16" stroke="#6554C0" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2 id="empty-title">Você ainda não tem projetos</h2>
+      <p>Crie seu primeiro projeto para começar a organizar seus testes em um só lugar.</p>
+      <button class="primary-button" type="button" (click)="openCreateInfo()">Criar meu primeiro projeto</button>
+    </section>
+  </section>
+
+  @if (showCreateInfo) {
+    <div class="modal-backdrop" (click)="closeCreateInfo()">
+      <section
+        class="info-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dialog-title"
+        (click)="$event.stopPropagation()"
+      >
+        <button class="close-button" type="button" aria-label="Fechar" (click)="closeCreateInfo()">×</button>
+        <div class="dialog-icon" aria-hidden="true">＋</div>
+        <h2 id="dialog-title">Criação de projetos em breve</h2>
+        <p>A plataforma ainda não disponibiliza a criação de projetos. Assim que a API de projetos estiver pronta, você poderá começar por aqui.</p>
+        <button class="primary-button" type="button" (click)="closeCreateInfo()">Entendi</button>
+      </section>
+    </div>
+  }
+</main>

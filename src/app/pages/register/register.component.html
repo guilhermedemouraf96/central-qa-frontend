@@ -1,0 +1,172 @@
+<main class="register-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/login">QA Central</a>
+    <span class="step-count">Etapa {{ step }} de 2</span>
+  </header>
+
+  <section class="register-content" aria-labelledby="register-title">
+    <div class="progress-labels" aria-label="Etapas do cadastro">
+      <span [class.active]="step === 1"><b>1</b> Acesso</span>
+      <span class="progress-line" [class.complete]="step === 2"></span>
+      <span [class.active]="step === 2"><b>2</b> Seu perfil</span>
+    </div>
+
+    <section class="register-card">
+      @if (step === 1) {
+        <form [formGroup]="credentialsForm" (ngSubmit)="continueToProfile()" novalidate>
+          <div class="section-heading">
+            <h1 id="register-title">Criar conta</h1>
+            <p>Comece com seus dados de acesso.</p>
+          </div>
+
+          <div class="field">
+            <label for="email">E-mail</label>
+            <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="voce@empresa.com.br" (input)="clearEmailCheckError()">
+            @if (credentialsForm.controls.email.hasError('emailTaken')) {
+              <small class="field-error">Este e-mail já está cadastrado.</small>
+            } @else if (credentialsForm.controls.email.touched && credentialsForm.controls.email.invalid) {
+              <small class="field-error">Informe um e-mail válido.</small>
+            }
+            @if (emailCheckError) {
+              <small class="field-error" role="alert">{{ emailCheckError }}</small>
+            }
+          </div>
+
+          <div class="field">
+            <label for="password">Senha <span class="label-hint">(Fraca → Forte)</span></label>
+            <div class="password-input">
+              <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="new-password" placeholder="Crie uma senha segura">
+              <button
+                class="password-toggle"
+                type="button"
+                [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
+                [attr.aria-pressed]="showPassword"
+                (click)="showPassword = !showPassword"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 12s3.4-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"/>
+                  <circle cx="12" cy="12" r="2.7"/>
+                  @if (showPassword) {
+                    <path d="m4 4 16 16"/>
+                  }
+                </svg>
+              </button>
+            </div>
+            <div class="strength-meter" [class.weak]="passwordStrength === 'weak'" [class.strong]="passwordStrength === 'strong'" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            @if (passwordStrength === 'weak') {
+              <small class="strength-message weak-text">Fraca: use 8 a 20 caracteres com letras, número e símbolo.</small>
+            } @else if (passwordStrength === 'strong') {
+              <small class="strength-message strong-text">Forte: atende aos requisitos de segurança.</small>
+            } @else {
+              <small class="helper-text">Mínimo de 8 caracteres, com maiúscula, minúscula, número e símbolo.</small>
+            }
+          </div>
+
+          <div class="field">
+            <label for="confirmPassword">Confirmar senha</label>
+            <div class="password-input">
+              <input
+                id="confirmPassword"
+                [type]="showConfirmPassword ? 'text' : 'password'"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+                placeholder="Digite a senha novamente"
+              >
+              <button
+                class="password-toggle"
+                type="button"
+                [attr.aria-label]="showConfirmPassword ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'"
+                [attr.aria-pressed]="showConfirmPassword"
+                (click)="showConfirmPassword = !showConfirmPassword"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 12s3.4-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"/>
+                  <circle cx="12" cy="12" r="2.7"/>
+                  @if (showConfirmPassword) {
+                    <path d="m4 4 16 16"/>
+                  }
+                </svg>
+              </button>
+            </div>
+            @if (credentialsForm.controls.confirmPassword.touched && credentialsForm.hasError('passwordsMismatch')) {
+              <small class="field-error">As senhas não coincidem.</small>
+            }
+          </div>
+
+          @if (errorMessage) {
+            <div class="notice notice-error" role="alert">{{ errorMessage }}</div>
+          }
+
+          <button class="primary-button full-width" type="submit" [disabled]="credentialsForm.invalid || isCheckingEmail">
+            {{ isCheckingEmail ? 'Verificando e-mail...' : 'Continuar' }}
+          </button>
+          <p class="form-footer">Já tem uma conta? <a routerLink="/login">Fazer login</a></p>
+        </form>
+      } @else {
+        <form [formGroup]="profileForm" (ngSubmit)="submit()" novalidate>
+          <div class="section-heading">
+            <h1 id="register-title">Sobre você</h1>
+            <p>Conte seu nome e sua área de atuação.</p>
+          </div>
+
+          <div class="name-grid">
+            <div class="field">
+              <label for="firstName">Nome *</label>
+              <input id="firstName" type="text" formControlName="firstName" autocomplete="given-name" placeholder="Seu nome">
+              @if (profileForm.controls.firstName.touched && profileForm.controls.firstName.invalid) {
+                <small class="field-error">Informe seu nome (mínimo 2 caracteres).</small>
+              }
+            </div>
+            <div class="field">
+              <label for="lastName">Sobrenome *</label>
+              <input id="lastName" type="text" formControlName="lastName" autocomplete="family-name" placeholder="Seu sobrenome">
+              @if (profileForm.controls.lastName.touched && profileForm.controls.lastName.invalid) {
+                <small class="field-error">Informe seu sobrenome (mínimo 2 caracteres).</small>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="jobId">Profissão / Cargo *</label>
+            <select id="jobId" formControlName="jobId">
+              <option [ngValue]="0" disabled>
+                {{ isLoadingJobs ? 'Carregando cargos...' : jobs.length === 0 && !jobsError ? 'Nenhum cargo disponível' : 'Selecione seu cargo' }}
+              </option>
+              @for (job of jobs; track job.id) {
+                <option [ngValue]="job.id">{{ job.name }}</option>
+              }
+            </select>
+            @if (profileForm.controls.jobId.touched && profileForm.controls.jobId.invalid) {
+              <small class="field-error">Selecione uma profissão ou cargo.</small>
+            }
+            @if (isLoadingJobs) {
+              <small class="helper-text" role="status">Carregando cargos...</small>
+            } @else if (jobsError) {
+              <div class="job-feedback" role="alert">
+                <span>{{ jobsError }}</span>
+                <button class="retry-button" type="button" (click)="loadJobs()">Tentar novamente</button>
+              </div>
+            } @else if (jobs.length === 0) {
+              <small class="helper-text">Entre em contato com o administrador para cadastrar cargos.</small>
+            } @else {
+              <small class="helper-text">Você poderá atualizar essas informações depois.</small>
+            }
+          </div>
+
+          @if (errorMessage) {
+            <div class="notice notice-error" role="alert">{{ errorMessage }}</div>
+          }
+
+          <div class="button-row">
+            <button class="secondary-button" type="button" (click)="backToCredentials()">Voltar</button>
+            <button class="primary-button" type="submit" [disabled]="isSubmitting || isLoadingJobs || jobsError !== '' || jobs.length === 0">
+              {{ isSubmitting ? 'Criando conta...' : 'Criar conta' }}
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+  </section>
+</main>

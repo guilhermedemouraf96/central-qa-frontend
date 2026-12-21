@@ -1,0 +1,62 @@
+<main class="auth-page">
+  <section class="login-shell" aria-labelledby="login-title">
+    <a class="brand" routerLink="/login" aria-label="QA Central, página inicial">QA Central</a>
+    <h1 id="login-title">Faça login na sua conta</h1>
+
+    @if (registered) {
+      <div class="notice notice-success" role="status">Conta criada com sucesso. Faça login para continuar.</div>
+    }
+
+    <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="email">E-mail de trabalho</label>
+      <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="voce@empresa.com.br" (input)="clearEmailError()">
+      @if (emailNotFound) {
+        <small class="field-error" role="alert">Este e-mail não está cadastrado.</small>
+      } @else if (form.controls.email.touched && form.controls.email.invalid) {
+        <small class="field-error">Informe um e-mail válido.</small>
+      }
+
+      <div class="password-label">
+        <label for="password">Senha</label>
+        <a class="text-link" routerLink="/login" fragment="recuperacao" aria-disabled="true" (click)="$event.preventDefault()">Esqueceu a senha?</a>
+      </div>
+      <div class="password-input">
+        <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Sua senha" (input)="clearPasswordError()">
+        <button
+          class="password-toggle"
+          type="button"
+          [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
+          [attr.aria-pressed]="showPassword"
+          (click)="showPassword = !showPassword"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 12s3.4-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"/>
+            <circle cx="12" cy="12" r="2.7"/>
+            @if (showPassword) {
+              <path d="m4 4 16 16"/>
+            }
+          </svg>
+        </button>
+      </div>
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <small class="field-error">Informe sua senha.</small>
+      } @else if (passwordInvalid) {
+        <small class="field-error" role="alert">Senha inválida.</small>
+      }
+
+      <label class="checkbox-row">
+        <input type="checkbox" formControlName="rememberMe">
+        <span>Lembre-se de mim</span>
+      </label>
+
+      @if (errorMessage) {
+        <div class="notice notice-error" role="alert">{{ errorMessage }}</div>
+      }
+
+      <button class="primary-button full-width" type="submit" [disabled]="form.invalid || isSubmitting">
+        {{ checkingEmail ? 'Verificando e-mail...' : isSubmitting ? 'Entrando...' : 'Fazer login' }}
+      </button>
+      <p class="form-footer">Não tem conta? <a routerLink="/cadastro">Criar uma conta</a></p>
+    </form>
+  </section>
+</main>

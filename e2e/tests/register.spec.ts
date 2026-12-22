@@ -57,6 +57,28 @@ test.describe('Cadastro', () => {
     await expect(registerPage.continueButton).toBeDisabled();
   });
 
+  test('mantém os campos de nome alinhados quando apenas um exibe erro', async ({
+    page,
+    registerPage
+  }) => {
+    await registerPage.goto();
+    await registerPage.fillCredentials('novo@example.com', credentials.validPassword);
+    await registerPage.continueToProfile();
+
+    const firstName = page.getByLabel('Nome *', { exact: true });
+    const lastName = page.getByLabel('Sobrenome *', { exact: true });
+    await firstName.fill('A');
+    await lastName.click();
+
+    await expect(page.getByText('Informe seu nome (mínimo 2 caracteres).')).toBeVisible();
+    const firstNameBox = await firstName.boundingBox();
+    const lastNameBox = await lastName.boundingBox();
+
+    expect(firstNameBox).not.toBeNull();
+    expect(lastNameBox).not.toBeNull();
+    expect(firstNameBox!.y).toBe(lastNameBox!.y);
+  });
+
   test('CT 07: cadastra usuário e valida a tela de projetos', async ({
     authFlow,
     projectsPage

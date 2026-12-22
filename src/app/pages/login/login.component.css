@@ -13,9 +13,16 @@
   width: min(100%, 430px);
 }
 
+.login-brand-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
 .brand {
   display: block;
-  margin-bottom: 2px;
   color: var(--color-primary);
   font-size: 20px;
   font-weight: 750;
@@ -57,13 +64,13 @@ h1 {
 }
 
 .text-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--color-primary);
+  cursor: pointer;
   font-size: 12px;
-  text-decoration: none;
-}
-
-.text-link[aria-disabled='true'] {
-  cursor: not-allowed;
+  text-decoration: underline;
 }
 
 .checkbox-row {
@@ -99,6 +106,90 @@ h1 {
   margin-top: -3px;
   color: var(--color-danger);
   font-size: 12px;
+}
+
+.change-password-intro {
+  margin: 0 0 13px;
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.change-password-form {
+  gap: 13px;
+}
+
+.change-password-field {
+  display: grid;
+  gap: 6px;
+}
+
+.change-password-field label {
+  color: var(--color-label);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.change-password-field .field-error {
+  margin-top: -2px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(9 30 66 / 50%);
+}
+
+.info-dialog {
+  position: relative;
+  width: min(100%, 390px);
+  padding: 28px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(9 30 66 / 24%);
+  text-align: center;
+}
+
+.close-button {
+  position: absolute;
+  top: 9px;
+  right: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.dialog-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  margin: 0 auto 13px;
+  border-radius: 50%;
+  background: #f0efff;
+  color: var(--color-primary);
+  font-size: 23px;
+}
+
+.info-dialog h2 {
+  margin: 0 0 8px;
+  color: var(--color-text);
+  font-size: 18px;
+}
+
+.info-dialog p {
+  margin: 0 0 19px;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 @media (max-width: 480px) {

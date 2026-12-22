@@ -7,6 +7,10 @@ interface EmailRequest {
 export class MockAuthApi {
   readonly existingEmails = new Set<string>();
   loginStatus = 200;
+  passwordChangeStatus = 200;
+  passwordChangeMessage = '';
+  readonly passwordChangeRequests: { oldPassword: string; newPassword: string }[] = [];
+  readonly passwordChangeAuthorizationHeaders: string[] = [];
 
   constructor(private readonly page: Page) {}
 
@@ -43,6 +47,23 @@ export class MockAuthApi {
         tokenType: 'Bearer',
         expiresIn: 3600
       });
+    });
+
+    await this.page.route('**/auth/users/change-password', async (route) => {
+      this.passwordChangeAuthorizationHeaders.push(route.request().headers()['authorization'] ?? '');
+      this.passwordChangeRequests.push(route.request().postDataJSON() as {
+        oldPassword: string;
+        newPassword: string;
+      });
+      if (this.passwordChangeStatus !== 200) {
+        await this.fulfillJson(route, this.passwordChangeStatus, {
+          error: 'Requisição inválida',
+          message: this.passwordChangeMessage
+        });
+        return;
+      }
+
+      await this.fulfillJson(route, 200, { response: { status: true } });
     });
   }
 

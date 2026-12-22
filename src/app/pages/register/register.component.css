@@ -25,6 +25,12 @@
   text-decoration: none;
 }
 
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .step-count {
   color: var(--color-muted);
   font-size: 12px;

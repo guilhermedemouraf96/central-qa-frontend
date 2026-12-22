@@ -27,6 +27,19 @@ test.describe('Cadastro', () => {
     await expect(registerPage.continueButton).toBeDisabled();
   });
 
+  test('permite mostrar e ocultar as senhas no cadastro', async ({ registerPage }) => {
+    await registerPage.goto();
+
+    await registerPage.showPasswordButton.click();
+    await expect(registerPage.password).toHaveAttribute('type', 'text');
+    await registerPage.showConfirmPasswordButton.click();
+    await expect(registerPage.confirmPassword).toHaveAttribute('type', 'text');
+    await registerPage.showPasswordButton.click();
+    await registerPage.showConfirmPasswordButton.click();
+    await expect(registerPage.password).toHaveAttribute('type', 'password');
+    await expect(registerPage.confirmPassword).toHaveAttribute('type', 'password');
+  });
+
   test('CT 04: rejeita confirmação de senha diferente', async ({ registerPage }) => {
     await registerPage.goto();
     await registerPage.fillCredentials('novo@example.com', credentials.validPassword, 'Outra123!');
@@ -41,6 +54,17 @@ test.describe('Cadastro', () => {
     await registerPage.loginLink.click();
 
     await expect(page).toHaveURL(/\/login$/);
+  });
+
+  test('oferece seta para voltar ao login pelo cabeçalho do cadastro', async ({
+    registerPage,
+    page
+  }) => {
+    await registerPage.goto();
+    await registerPage.backToLoginButton.click();
+
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('heading', { name: 'Faça login na sua conta' })).toBeVisible();
   });
 
   test('CT 06: informa quando o e-mail já está cadastrado', async ({

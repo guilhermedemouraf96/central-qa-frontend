@@ -18,8 +18,10 @@ O frontend abre em `http://localhost:4200`. O proxy de desenvolvimento encaminha
 - Cadastro: `POST /auth/users/create`
 - Verificação do e-mail (retorna `available` e `exists`): `POST /auth/users/check-email`
 - Login: `POST /auth/users/login`
+- Alteração de senha (autenticada): `PUT /auth/users/change-password` com `oldPassword` e `newPassword`
 - Cargos: `GET /jobs/list` (público para permitir seleção durante o cadastro)
-- Ao entrar ou criar a conta, a navegação segue para `/projetos`.
+- Ao entrar ou criar a conta, a navegação segue para `/projetos`. O login com a senha temporária `NovaSenha@123` abre a troca obrigatória de senha; após salvar, a sessão é encerrada e o usuário volta ao login.
+- O link “Esqueceu a senha?” orienta o usuário a contatar o administrador do projeto para solicitar uma redefinição.
 - A tela de projetos mostra o estado vazio. A API deste backend ainda não oferece endpoints para projetos; o botão de criação informa essa limitação.
 - O cadastro exibe os cargos cadastrados no backend e envia o ID selecionado em `jobId`.
 
@@ -66,6 +68,11 @@ O relatório é gerado em `playwright-report/`. Na CI, baixe o artefato `playwri
 | Login | 03 | Senha inválida para e-mail existente apresenta mensagem |
 | Login | 04 | E-mail em branco impede o login |
 | Login | 05 | Login válido navega para projetos e mostra estado vazio |
+| Login | 06 | Link de recuperação informa para contatar o administrador |
+| Login | 07 | Senha temporária abre a troca e, após salvar, retorna ao login |
+| Login | 08 | Erro de senha antiga aparece no campo correspondente |
+| Login | 09 | Erro de senha igual à antiga aparece no campo da nova senha |
+| Login | 10 | Erro de padrão da nova senha aparece no campo correspondente |
 
 ### Mapeamento dos testes existentes no backend
 

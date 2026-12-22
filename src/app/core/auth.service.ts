@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, throwError } from 'rxjs';
 
 export interface LoginResponse {
   accessToken: string;
@@ -33,6 +33,20 @@ export class AuthService {
     return this.http
       .post<LoginResponse>(`${this.endpoint}/login`, { email, password })
       .pipe(tap((response) => this.storeToken(response, rememberMe)));
+  }
+
+  changePassword(oldPassword: string, newPassword: string): Observable<unknown> {
+    const token = this.getToken();
+    if (!token) {
+      return throwError(() => new Error('Sua sessão expirou. Faça login novamente.'));
+    }
+
+    return this.http.put<unknown>(`${this.endpoint}/change-password`, {
+      oldPassword,
+      newPassword
+    }, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
   }
 
   register(request: RegistrationRequest): Observable<{ response: { status: boolean; id: number } }> {
